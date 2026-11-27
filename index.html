@@ -1,0 +1,375 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Meeting Prep Copilot — Paperflite prototype</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,400;6..72,500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#EEF1F6; --surface:#FFFFFF; --surface-2:#F6F8FB; --ink:#17203A; --ink-2:#4A5573; --ink-3:#7D879F;
+  --line:#DDE2EC; --brand:#4C3FD1; --brand-soft:#ECEAFD; --good:#1E8A5A; --good-soft:#E3F4EC;
+  --warn:#B4740B; --warn-soft:#FBF0DC; --bad:#C2413B; --bad-soft:#FBE6E4; --slack:#4A154B;
+  color-scheme: light;
+  box-sizing:border-box; padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#10141F; --surface:#181E2C; --surface-2:#1F2637; --ink:#E8ECF5; --ink-2:#B3BBD0; --ink-3:#808AA3;
+    --line:#2C3448; --brand:#9A90FF; --brand-soft:#262449; --good:#4CC28B; --good-soft:#173328;
+    --warn:#E6AE4A; --warn-soft:#3A2D14; --bad:#F07C75; --bad-soft:#3D1D1C; --slack:#D9A5DB; color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#10141F; --surface:#181E2C; --surface-2:#1F2637; --ink:#E8ECF5; --ink-2:#B3BBD0; --ink-3:#808AA3;
+  --line:#2C3448; --brand:#9A90FF; --brand-soft:#262449; --good:#4CC28B; --good-soft:#173328;
+  --warn:#E6AE4A; --warn-soft:#3A2D14; --bad:#F07C75; --bad-soft:#3D1D1C; --slack:#D9A5DB; color-scheme:dark;
+}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 Figtree,system-ui,-apple-system,"Segoe UI",sans-serif}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,select:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+.app{display:grid;grid-template-columns:330px 1fr;min-height:100vh}
+@media (max-width:900px){.app{grid-template-columns:1fr}}
+/* left rail */
+.rail{background:var(--surface);border-right:1px solid var(--line);padding:22px 20px;display:flex;flex-direction:column;gap:18px}
+.logo{display:flex;align-items:center;gap:10px;font-weight:700;font-size:17px}
+.logo i{width:26px;height:26px;border-radius:7px;background:conic-gradient(from 200deg,#2BB3E8,#4C3FD1,#E8456B,#F2A93B,#2BB3E8);display:inline-block}
+.ws{font-size:13px;color:var(--ink-3);margin-top:-12px;padding-left:36px}
+.rail h2{font-size:13px;font-weight:600;color:var(--ink-3);margin:0 0 8px}
+.meetings{display:flex;flex-direction:column;gap:6px}
+.mtg{text-align:left;border:1px solid var(--line);background:var(--surface);border-radius:10px;padding:10px 12px}
+.mtg[aria-pressed="true"]{border-color:var(--brand);background:var(--brand-soft)}
+.mtg b{display:block;font-size:14px}
+.mtg span{font-size:12.5px;color:var(--ink-2)}
+.mtg em{font-style:normal;font-size:11.5px;color:var(--brand);font-weight:600}
+.gen{border:0;background:var(--brand);color:#fff;border-radius:10px;padding:12px;font-weight:600;font-size:15px}
+.gen:disabled{opacity:.6;cursor:wait}
+.mode{font-size:12.5px;color:var(--ink-3);line-height:1.45}
+.steps{display:flex;flex-direction:column;gap:8px;margin:0;padding:0;list-style:none}
+.steps li{display:flex;gap:10px;align-items:flex-start;font-size:13.5px;color:var(--ink-3)}
+.steps li .dot{flex:none;width:18px;height:18px;border-radius:50%;border:2px solid var(--line);margin-top:1px}
+.steps li.run{color:var(--ink)} .steps li.run .dot{border-color:var(--brand);border-top-color:transparent;animation:spin .8s linear infinite}
+.steps li.done{color:var(--ink-2)} .steps li.done .dot{background:var(--good);border-color:var(--good)}
+@keyframes spin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.steps li.run .dot{animation:none}}
+.steps small{display:block;color:var(--ink-3);font-size:12px}
+details.raw{border:1px solid var(--line);border-radius:10px;background:var(--surface-2)}
+details.raw summary{padding:10px 12px;cursor:pointer;font-size:13.5px;font-weight:600}
+.rawlist{padding:0 12px 12px;font-size:12.5px;color:var(--ink-2);max-height:340px;overflow:auto}
+.rawlist h4{margin:10px 0 4px;font-size:12px;color:var(--ink)}
+.rawlist p{margin:0 0 6px}
+.rawlist code{font:600 11px Figtree,sans-serif;color:var(--brand);margin-right:4px}
+/* main */
+main{padding:22px clamp(14px,3vw,36px) 60px;min-width:0}
+.top{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center;margin-bottom:18px}
+.seg{display:inline-flex;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:3px}
+.seg button{border:0;background:none;padding:7px 14px;border-radius:7px;font-size:13.5px;font-weight:500;color:var(--ink-2)}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--surface)}
+.toggle{display:flex;align-items:center;gap:8px;font-size:13.5px;color:var(--ink-2)}
+.empty{border:2px dashed var(--line);border-radius:16px;padding:60px 24px;text-align:center;color:var(--ink-2)}
+.empty b{display:block;color:var(--ink);font-size:18px;margin-bottom:6px}
+.err{background:var(--bad-soft);color:var(--bad);border-radius:10px;padding:12px 14px;margin-bottom:14px;font-size:14px}
+/* brief */
+.brief{background:var(--surface);border:1px solid var(--line);border-radius:16px;max-width:880px;overflow:hidden}
+.bhead{padding:22px 26px 18px;border-bottom:1px solid var(--line)}
+.bhead .when{font-size:13px;color:var(--brand);font-weight:600}
+.bhead h1{margin:4px 0 2px;font-size:24px;line-height:1.25;font-weight:700}
+.bhead .who{font-size:14px;color:var(--ink-2)}
+.dealstrip{display:flex;flex-wrap:wrap;gap:22px;margin-top:16px}
+.dealstrip div{font-size:12.5px;color:var(--ink-3)}
+.dealstrip b{display:block;font-size:16px;color:var(--ink);font-weight:600}
+.dealstrip .up{color:var(--good)} .dealstrip .down{color:var(--bad)}
+.tldr{padding:22px 26px;background:var(--surface-2);border-bottom:1px solid var(--line)}
+.tldr p{font-family:Newsreader,Georgia,serif;font-size:20px;line-height:1.45;margin:0 0 6px}
+.goal{margin-top:12px;font-size:14.5px}
+.goal b{color:var(--brand)}
+.sec{padding:20px 26px;border-bottom:1px solid var(--line)}
+.sec:last-child{border-bottom:0}
+.sec h3{margin:0 0 12px;font-size:15px;font-weight:700}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:0}
+.two .sec:first-child{border-right:1px solid var(--line)}
+@media (max-width:720px){.two{grid-template-columns:1fr}.two .sec:first-child{border-right:0}}
+.people{display:flex;flex-direction:column}
+.person{display:grid;grid-template-columns:170px 1fr;gap:14px;padding:12px 0;border-top:1px solid var(--line)}
+.person:first-child{border-top:0;padding-top:0}
+@media (max-width:600px){.person{grid-template-columns:1fr;gap:4px}}
+.person .nm b{display:block;font-size:15px}
+.person .nm span{font-size:12.5px;color:var(--ink-3)}
+.pill{display:inline-block;font-size:11.5px;font-weight:600;border-radius:999px;padding:2px 9px;margin-top:5px}
+.pill.champion{background:var(--good-soft);color:var(--good)}
+.pill.skeptic{background:var(--bad-soft);color:var(--bad)}
+.pill.neutral{background:var(--warn-soft);color:var(--warn)}
+.pill.unknown{background:var(--surface-2);color:var(--ink-3);border:1px solid var(--line)}
+.person .det{font-size:14px;color:var(--ink-2)}
+.person .det p{margin:0 0 3px}
+.person .det b{color:var(--ink);font-weight:600}
+ul.plain{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:9px}
+ul.plain li{font-size:14.5px;padding-left:16px;position:relative}
+ul.plain li::before{content:"";position:absolute;left:0;top:9px;width:6px;height:6px;border-radius:50%;background:var(--ink-3)}
+ul.loops li::before{background:var(--warn)}
+ul.watch li::before{background:var(--bad)}
+.owner{font-size:12px;font-weight:600;color:var(--warn);margin-left:4px}
+ol.tp{margin:0;padding:0;list-style:none;counter-reset:tp;display:flex;flex-direction:column;gap:14px}
+ol.tp li{counter-increment:tp;display:grid;grid-template-columns:30px 1fr;gap:10px}
+ol.tp li::before{content:counter(tp);width:26px;height:26px;border-radius:50%;background:var(--brand-soft);color:var(--brand);font-weight:700;font-size:13px;display:grid;place-items:center}
+ol.tp .say{font-size:15.5px;font-weight:600;line-height:1.4}
+ol.tp .why{font-size:13.5px;color:var(--ink-2);margin-top:2px}
+.next{background:var(--brand-soft);border-radius:12px;padding:14px 16px;font-size:15px}
+.next b{color:var(--brand)}
+.conf{font-size:12.5px;color:var(--ink-3);padding:14px 26px;background:var(--surface-2)}
+.cite{border:1px solid var(--line);background:var(--surface);color:var(--brand);font-size:11px;font-weight:700;border-radius:6px;padding:0 5px;margin-left:4px;vertical-align:1px;line-height:17px}
+.cite:hover{background:var(--brand-soft)}
+body.nocite .cite{display:none}
+/* drawer */
+.drawer{position:fixed;right:0;top:0;bottom:0;width:min(400px,100%);background:var(--surface);border-left:1px solid var(--line);box-shadow:-12px 0 30px rgba(20,25,45,.15);transform:translateX(105%);transition:transform .22s ease;z-index:20;padding:calc(20px + env(safe-area-inset-top,0px)) 22px 22px;overflow:auto}
+.drawer.open{transform:none}
+@media (prefers-reduced-motion:reduce){.drawer{transition:none}}
+.drawer h3{margin:0 0 4px;font-size:16px}
+.drawer .close{float:right;border:1px solid var(--line);background:none;border-radius:8px;padding:3px 10px}
+.fact{border:1px solid var(--line);border-radius:10px;padding:12px;margin-top:12px}
+.fact .src{font-size:12px;font-weight:600;color:var(--ink-3)}
+.fact .src.paperflite{color:var(--brand)} .fact .src.crm{color:var(--good)} .fact .src.conversation{color:var(--warn)} .fact .src.external{color:var(--bad)}
+.fact p{margin:4px 0 0;font-size:14px}
+.fact .rawq{margin-top:8px;font-size:12.5px;color:var(--ink-2);background:var(--surface-2);border-radius:8px;padding:8px}
+/* slack */
+.slack{max-width:640px;background:var(--surface);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.slack .chan{padding:10px 16px;border-bottom:1px solid var(--line);font-weight:700;font-size:14px}
+.slack .msg{display:grid;grid-template-columns:40px 1fr;gap:10px;padding:16px}
+.slack .av{width:36px;height:36px;border-radius:8px;background:conic-gradient(from 200deg,#2BB3E8,#4C3FD1,#E8456B,#F2A93B,#2BB3E8)}
+.slack .nm{font-weight:700;font-size:14.5px}
+.slack .nm small{font-weight:400;color:var(--ink-3);margin-left:6px;font-size:12px}
+.slack .nm .app{display:inline;background:var(--surface-2);font-size:10.5px;padding:1px 4px;border-radius:3px;color:var(--ink-3);margin-left:4px}
+.slack .body{font-size:14.5px}
+.slack .body p{margin:4px 0}
+.slack .blk{border-left:4px solid var(--brand);padding:4px 0 4px 12px;margin:10px 0}
+.slack .btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.slack .btns span{border:1px solid var(--line);border-radius:6px;padding:5px 12px;font-size:13.5px;font-weight:600}
+.slack .btns span.pri{background:#007A5A;color:#fff;border-color:#007A5A}
+/* phone */
+.phone{width:360px;max-width:100%;border:10px solid var(--ink);border-radius:38px;background:var(--surface);overflow:hidden;height:720px;display:flex;flex-direction:column}
+.phone .bar{padding:14px 18px 10px;background:var(--brand);color:#fff}
+.phone .bar small{opacity:.85;font-size:12px}
+.phone .bar b{display:block;font-size:17px;line-height:1.3}
+.phone .scroll{overflow:auto;padding:14px 16px;flex:1}
+.phone h4{font-size:13px;margin:14px 0 6px;color:var(--ink-3)}
+.phone .card{background:var(--surface-2);border-radius:12px;padding:12px;font-size:14px;margin-bottom:8px}
+.phone .tl{font-family:Newsreader,Georgia,serif;font-size:17px;line-height:1.4}
+.views{display:flex;gap:28px;flex-wrap:wrap;align-items:flex-start}
+.note{font-size:13px;color:var(--ink-3);max-width:300px}
+.note b{color:var(--ink)}
+.hidden{display:none!important}
+.trailbox h2{font-size:13px;font-weight:600;color:var(--ink-3);margin:0 0 8px}
+.trail{list-style:none;margin:0;padding:0;max-height:260px;overflow:auto;display:flex;flex-direction:column;gap:6px;font-size:12.5px;color:var(--ink-2)}
+.trail li{background:var(--surface-2);border-radius:8px;padding:6px 9px}
+.trail li span{font-weight:700;color:var(--brand);margin-right:2px}
+.trail li.f{background:var(--good-soft)}
+.trail li.f span{color:var(--good)}
+</style>
+</head>
+<body class="">
+<div class="app">
+  <aside class="rail">
+    <div class="logo"><i></i>Paperflite</div>
+    <div class="ws">CloudSecure workspace · Priya Nair, AE</div>
+    <div>
+      <h2>Upcoming meetings</h2>
+      <div class="meetings" id="meetings"></div>
+    </div>
+    <button class="gen" id="gen">Generate brief</button>
+    <div class="mode" id="mode">Checking for live AI…</div>
+    <ol class="steps" id="steps">
+      <li data-s="0"><span class="dot"></span><div>Read the meeting<small>Who, when, which deal</small></div></li>
+      <li data-s="1"><span class="dot"></span><div>Agent investigates<small>Picks which sources to check and follows leads</small></div></li>
+      <li data-s="2"><span class="dot"></span><div>Reason about the deal<small>Changes, conflicts, open loops</small></div></li>
+      <li data-s="3"><span class="dot"></span><div>Write the brief<small>No evidence, no talking point</small></div></li>
+    </ol>
+    <div id="trailbox" class="trailbox hidden"><h2>Agent trail</h2><ol id="trail" class="trail"></ol></div>
+    <details class="raw">
+      <summary>Input signals for this meeting</summary>
+      <div class="rawlist" id="raw"></div>
+    </details>
+  </aside>
+  <main>
+    <div class="top">
+      <div class="seg" role="group" aria-label="Where the rep sees it">
+        <button data-v="full" aria-pressed="true">In Paperflite</button>
+        <button data-v="slack" aria-pressed="false">Slack, 30 min before</button>
+        <button data-v="mobile" aria-pressed="false">Mobile</button>
+      </div>
+      <label class="toggle"><input type="checkbox" id="cites" checked> Show source chips</label>
+    </div>
+    <div id="out"></div>
+  </main>
+</div>
+<aside class="drawer" id="drawer" aria-live="polite"><button class="close" id="dclose">Close</button><div id="dbody"></div></aside>
+
+<script type="module">
+import { SCEN } from "./scenarios.js";
+/* Hand-checked fallback brief, used when live AI isn't available */
+const FALLBACK = {northwind:{
+facts:[
+ {id:"F1",text:"CFO Meera opened the pricing PDF 3 times in 24 hours, 4 minutes on the ROI table",source:"paperflite",raw:["P1"]},
+ {id:"F2",text:"Rahul forwarded the breach case study to Arjun; Arjun stopped at the integration architecture page",source:"paperflite",raw:["P2","P3"]},
+ {id:"F3",text:"Nobody opened the platform overview deck",source:"paperflite",raw:["P4"]},
+ {id:"F4",text:"AI Probability up from 42% to 61% in 16 days",source:"paperflite",raw:["P5"]},
+ {id:"F5",text:"Mutual action plan step “Security review with IT” is overdue (due Nov 20)",source:"paperflite",raw:["P6"]},
+ {id:"F6",text:"Priya promised SSO docs by Friday on Nov 18; not sent. Rahul asked again on Nov 22",source:"conversation",raw:["V2","P7"]},
+ {id:"F7",text:"Arjun: native Splunk log streaming is a dealbreaker",source:"conversation",raw:["V1"]},
+ {id:"F8",text:"Meera will want to see payback before signing",source:"conversation",raw:["V3"]},
+ {id:"F9",text:"Q1 budget confirmed; must sign by Jan 31",source:"crm",raw:["C1"]},
+ {id:"F10",text:"Zscaler in play because the parent company uses it",source:"conversation",raw:["V4","C3"]},
+ {id:"F11",text:"Northwind raised a $35M Series B on Nov 12",source:"external",raw:["E1"]},
+ {id:"F12",text:"Meera is 3 weeks into the CFO role, ex-3PL finance, posts about cost discipline",source:"external",raw:["E2"]},
+ {id:"F13",text:"Zscaler reviews flag heavy deployment effort for mid-market teams",source:"external",raw:["E4"]},
+ {id:"F14",text:"Recent ransomware attack on a European freight forwarder",source:"external",raw:["E5"]},
+ {id:"F15",text:"No LinkedIn found for Arjun",source:"external",raw:["E3"]}
+],
+brief:{
+ tldr:["Momentum is real: probability is up to 61% and the new CFO has been reading your pricing at night.","But you owe them SSO docs, and Arjun's Splunk question is still unanswered.","Win tomorrow by giving Meera a payback number and Arjun a clear integration answer."],
+ tldr_cites:["F4","F1","F6","F7"],
+ goal:"Leave with a scheduled security review and Meera agreeing to the payback model.",
+ attendees:[
+  {name:"Rahul Menon",title:"VP Engineering",stance:"champion",read:"Forwarded the breach case study to Arjun",cares:"Getting this signed inside the Q1 budget window",tip:"Use him to bring Arjun along, not to sell Meera.",cites:["F2","F9"]},
+  {name:"Meera Iyer",title:"CFO",stance:"unknown",read:"Pricing PDF 3 times, mostly the ROI table",cares:"Payback and cost discipline in a growth year",tip:"First call with her. Lead with numbers, keep the demo short.",cites:["F1","F8","F12"]},
+  {name:"Arjun Rao",title:"IT & Security Manager",stance:"skeptic",read:"Case study, stopped at integration architecture",cares:"Native Splunk log streaming",tip:"No LinkedIn found. Ask how his team runs the SIEM today.",cites:["F7","F2","F15"]}
+ ],
+ changes:[{text:"New CFO joined the buying group and is the most active reader this week",cites:["F1","F12"]},{text:"Northwind raised $35M, so budget exists but scrutiny is up",cites:["F11"]},{text:"Probability climbed from 42% to 61%",cites:["F4"]}],
+ open_loops:[{text:"SSO setup docs, promised Nov 18 and asked for again Nov 22",owner:"You",cites:["F6"]},{text:"Splunk log streaming answer for Arjun",owner:"You",cites:["F7"]},{text:"Security review with IT is overdue in the action plan",owner:"Both",cites:["F5"]}],
+ talking_points:[
+  {say:"Open by sending the SSO docs live and apologizing for the delay.",why:"It's the one promise you broke. Clear it before asking for anything.",cites:["F6"]},
+  {say:"Walk Meera through payback using the ROI table she already read.",why:"She spent 4 of her 6 minutes on that page, and she was told to expect payback.",cites:["F1","F8"]},
+  {say:"Show Splunk streaming in the demo, not in a slide.",why:"Arjun called it a dealbreaker and stopped reading at the integration page.",cites:["F7","F2"]},
+  {say:"Contrast deployment effort with Zscaler without naming it first.",why:"Zscaler is in because of the parent company; reviews flag its rollout effort for teams this size.",cites:["F10","F13"]}
+ ],
+ watchouts:[{text:"Skip the platform overview. Nobody opened it.",cites:["F3"]},{text:"If Meera stays quiet, ask her directly what payback period she needs.",cites:["F12"]},{text:"Zscaler has an inside track via the parent company.",cites:["F10"]}],
+ next_step:{text:"Book the security review with Arjun this week so the Jan 31 deadline stays realistic.",cites:["F5","F9"]},
+ questions:["Meera, what payback period would make this an easy yes?","Arjun, which Splunk setup do you run, cloud or on-prem?"],
+ confidence:"Built from 15 facts across Paperflite, Salesforce, two calls, one email and the web. Arjun's background is unverified."
+}}};
+
+const DEMO_TRAIL=[["CRM","Read the meeting, deal and attendees"],["Paperflite","Checked what Meera Iyer engaged with (1)"],["Noted","CFO opened pricing 3 times, 4 min on the ROI table",true],["Web","Searched for “Meera Iyer” (1 found)"],["Noted","Meera is 3 weeks into the CFO role, posts about cost discipline",true],["Calls & emails","Searched for “Meera payback” (1 found)"],["Noted","Meera will want to see payback before signing",true],["Web","Searched for “Arjun Rao” (1 found)"],["Noted","No LinkedIn found for Arjun",true],["Calls & emails","Searched for “Arjun” (1 found)"],["Noted","Arjun: native Splunk streaming is a dealbreaker",true],["Paperflite","Checked all content engagement (7)"],["Noted","SSO docs promised Nov 18, still not sent",true],["CRM","Read CRM notes and contacts"],["Web","Searched for “Zscaler” (1 found)"],["Noted","Zscaler reviews flag heavy rollout for mid-market",true]];
+function clearTrail(){$("#trail").innerHTML="";$("#trailbox").classList.remove("hidden");}
+function trail(src,t,fact){const li=document.createElement("li");if(fact)li.className="f";const s=document.createElement("span");s.textContent=src+":";li.append(s,document.createTextNode(" "+t));const ol=$("#trail");ol.append(li);ol.scrollTop=ol.scrollHeight;}
+let state={id:"northwind",view:"full",result:{},busy:false};
+let sample=null;
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+function renderMeetings(){
+  $("#meetings").innerHTML=Object.entries(SCEN).map(([k,s])=>`<button class="mtg" data-k="${k}" aria-pressed="${k===state.id}"><b>${esc(s.label)}</b><span>${esc(s.meeting.when)}</span><br><em>${esc(s.tag)}</em></button>`).join("");
+  document.querySelectorAll(".mtg").forEach(b=>b.onclick=()=>{if(state.busy)return;state.id=b.dataset.k;$("#trailbox").classList.add("hidden");renderMeetings();renderRaw();setSteps(state.result[state.id]?4:-1);render();});
+}
+function renderRaw(){
+  const s=SCEN[state.id].sources, names={paperflite:"Paperflite (content + Deal Room)",crm:"CRM (Salesforce)",conversations:"Calls and emails",external:"Web and LinkedIn"};
+  $("#raw").innerHTML=Object.entries(s).map(([k,arr])=>`<h4>${names[k]}</h4>`+arr.map(r=>`<p><code>${r[0]}</code>${esc(r[1])} — ${esc(r[2])}</p>`).join("")).join("");
+}
+function setSteps(n){document.querySelectorAll("#steps li").forEach((li,i)=>{li.className=i<n?"done":i===n?"run":"";});}
+
+const RULES=`You are Paperflite's Meeting Prep Copilot. Use ONLY the data given. Never invent facts, numbers, names or history. If something is unknown, say it is unknown.`;
+
+async function runChain(sc){
+  setSteps(1); clearTrail();
+  const res=await fetch("/api/agent",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({scenario:state.id})});
+  if(!res.ok||!res.body){let m="The server returned "+res.status+".";try{const j=await res.json();if(j.error)m=j.error;}catch(e){}throw {message:m};}
+  const reader=res.body.getReader(),dec=new TextDecoder();let buf="",out=null;
+  for(;;){const {value,done}=await reader.read();if(done)break;buf+=dec.decode(value,{stream:true});let i;
+    while((i=buf.indexOf("\n"))>=0){const line=buf.slice(0,i).trim();buf=buf.slice(i+1);if(!line)continue;const ev=JSON.parse(line);
+      if(ev.type==="trail")trail(ev.src,ev.text,ev.fact);
+      else if(ev.type==="step")setSteps(ev.step);
+      else if(ev.type==="result")out=ev;
+      else if(ev.type==="error")throw {message:ev.message};}}
+  if(!out)throw {message:"The agent stopped before finishing."};
+  return {facts:out.facts,brief:out.brief,live:true};
+}
+
+async function generate(){
+  if(state.busy)return;
+  const sc=SCEN[state.id];
+  state.busy=true;$("#gen").disabled=true;$("#gen").textContent="Generating…";
+  setSteps(0);
+  try{
+    await new Promise(r=>setTimeout(r,400));
+    if(true){ state.result[state.id]=await runChain(sc); }
+    else if(FALLBACK[state.id]){ setSteps(1); clearTrail(); for(const t of DEMO_TRAIL){trail(t[0],t[1],t[2]);await new Promise(r=>setTimeout(r,260));} for(let i=2;i<4;i++){setSteps(i);await new Promise(r=>setTimeout(r,500));} state.result[state.id]={...FALLBACK[state.id],live:false}; }
+    else { throw {message:"Live AI isn't available in this view, and only the Northwind meeting has a saved brief. Open this page on claude.ai to generate the others."}; }
+    setSteps(4);
+  }catch(e){
+    setSteps(-1);
+    if(FALLBACK[state.id]){state.result[state.id]={...FALLBACK[state.id],live:false,err:"Live generation failed, so this is the saved brief. "+(e.message||"")};}
+    else state.result[state.id]={err:(e&&e.code==="not_granted")?"AI access was declined, so the brief can't be generated here.":(e.message||"Generation failed. Try again.")};
+  }
+  state.busy=false;$("#gen").disabled=false;$("#gen").textContent="Regenerate brief";
+  render();
+}
+
+function chips(c){return (c||[]).map(id=>`<button class="cite" data-f="${esc(id)}" aria-label="Source ${esc(id)}">${esc(id)}</button>`).join("");}
+function wireChips(){document.querySelectorAll(".cite").forEach(b=>b.onclick=()=>openFact(b.dataset.f));}
+function openFact(id){
+  const r=state.result[state.id];if(!r)return;
+  const f=(r.facts||[]).find(x=>x.id===id);
+  const sc=SCEN[state.id];const all=Object.values(sc.sources).flat();
+  const srcName={paperflite:"Paperflite",crm:"CRM",conversation:"Calls & emails",external:"Web & LinkedIn"};
+  $("#dbody").innerHTML=`<h3>Why this line is here</h3><p style="font-size:13px;color:var(--ink-3);margin:0">Every claim in the brief points back to a source signal.</p>`+
+   (f?`<div class="fact"><div class="src ${esc(f.source)}">${esc(f.id)} · ${esc(srcName[f.source]||f.source)}</div><p>${esc(f.text)}</p>${(f.raw||[]).map(rid=>{const rr=all.find(a=>a[0]===rid);return rr?`<div class="rawq"><b>${esc(rr[0])}</b> ${esc(rr[1])} — ${esc(rr[2])}</div>`:"";}).join("")}</div>`:`<div class="fact"><p>Fact ${esc(id)} wasn't found.</p></div>`);
+  $("#drawer").classList.add("open");$("#dclose").focus();
+}
+$("#dclose").onclick=()=>$("#drawer").classList.remove("open");
+document.addEventListener("keydown",e=>{if(e.key==="Escape")$("#drawer").classList.remove("open");});
+
+function arrow(d){if(!d.probPrev)return"";const a=parseFloat(d.prob),b=parseFloat(d.probPrev);return a>=b?`<span class="up">▲ from ${esc(d.probPrev)}</span>`:`<span class="down">▼ from ${esc(d.probPrev)}</span>`;}
+
+function fullView(sc,b){
+  const d=sc.deal;
+  const li=(arr,own)=>(arr||[]).map(x=>`<li>${esc(x.text)}${own&&x.owner?`<span class="owner">${esc(x.owner)}</span>`:""}${chips(x.cites)}</li>`).join("")||"<li>Nothing found.</li>";
+  return `<article class="brief">
+  <header class="bhead"><div class="when">${esc(sc.meeting.when)} · ${esc(sc.meeting.type)}</div><h1>${esc(sc.meeting.title)}</h1><div class="who">${esc(sc.attendees.map(a=>a.name).join(", "))}</div>
+   <div class="dealstrip"><div>Stage<b>${esc(d.stage)}</b></div><div>Value<b>${esc(d.value)}</b></div><div>Deal age<b>${esc(d.age)}</b></div><div>Close date<b>${esc(d.close)}</b></div><div>AI Probability<b>${esc(d.prob)} ${arrow(d)}</b></div></div></header>
+  <section class="tldr">${(b.tldr||[]).map(t=>`<p>${esc(t)}</p>`).join("")}${chips(b.tldr_cites)}<div class="goal"><b>Goal for this meeting:</b> ${esc(b.goal)}</div></section>
+  <section class="sec"><h3>Who's in the room</h3><div class="people">${(b.attendees||[]).map(a=>`<div class="person"><div class="nm"><b>${esc(a.name)}</b><span>${esc(a.title)}</span><br><span class="pill ${esc(a.stance)}">${esc(a.stance)}</span></div><div class="det"><p><b>Engaged with:</b> ${esc(a.read)}</p><p><b>Cares about:</b> ${esc(a.cares)}</p><p>${esc(a.tip)}${chips(a.cites)}</p></div></div>`).join("")}</div></section>
+  <div class="two"><section class="sec"><h3>What changed since last time</h3><ul class="plain">${li(b.changes)}</ul></section><section class="sec"><h3>Open loops</h3><ul class="plain loops">${li(b.open_loops,true)}</ul></section></div>
+  <section class="sec"><h3>Talking points</h3><ol class="tp">${(b.talking_points||[]).map(t=>`<li><div><div class="say">${esc(t.say)}</div><div class="why">${esc(t.why)}${chips(t.cites)}</div></div></li>`).join("")}</ol></section>
+  ${(b.questions&&b.questions.length)?`<section class="sec"><h3>Questions to ask</h3><ul class="plain">${b.questions.map(q=>`<li>${esc(q)}</li>`).join("")}</ul></section>`:""}
+  <section class="sec"><h3>Watch out for</h3><ul class="plain watch">${li(b.watchouts)}</ul></section>
+  <section class="sec"><h3>Suggested next step</h3><div class="next"><b>Ask for:</b> ${esc(b.next_step&&b.next_step.text)}${chips(b.next_step&&b.next_step.cites)}</div></section>
+  <div class="conf">${esc(b.confidence)}</div></article>`;
+}
+function slackView(sc,b){
+  const loops=(b.open_loops||[]).slice(0,2),tps=(b.talking_points||[]).slice(0,3);
+  return `<div class="views"><div class="slack"><div class="chan"># priya-deal-alerts</div><div class="msg"><div class="av"></div><div><div class="nm">Paperflite<span class="app">APP</span><small>10:30 AM</small></div><div class="body">
+  <p><b>${esc(sc.meeting.title)}</b> starts in 30 min</p><div class="blk">${(b.tldr||[]).map(t=>`<p>${esc(t)}</p>`).join("")}</div>
+  <p><b>Before you join:</b></p>${loops.map(l=>`<p>• ${esc(l.text)}</p>`).join("")}
+  <p><b>Lead with:</b></p>${tps.map((t,i)=>`<p>${i+1}. ${esc(t.say)}</p>`).join("")}
+  <div class="btns"><span class="pri">Open full brief</span><span>Send SSO docs</span><span>👍</span><span>👎</span></div></div></div></div></div>
+  <p class="note"><b>Why Slack:</b> reps live there. The push arrives 30 minutes before, carries only what they need to act, and links back to the full brief in Paperflite. The 👍/👎 buttons feed the quality metric.</p></div>`;
+}
+function mobileView(sc,b){
+  return `<div class="views"><div class="phone"><div class="bar"><small>${esc(sc.meeting.when)}</small><b>${esc(sc.label)}</b></div><div class="scroll">
+  <div class="card tl">${esc((b.tldr||[]).join(" "))}</div>
+  <h4>Goal</h4><div class="card">${esc(b.goal)}</div>
+  <h4>Open loops</h4>${(b.open_loops||[]).map(l=>`<div class="card">${esc(l.text)}</div>`).join("")}
+  <h4>Say this</h4>${(b.talking_points||[]).map(t=>`<div class="card"><b>${esc(t.say)}</b></div>`).join("")}
+  </div></div><p class="note"><b>Why mobile:</b> reps often prep in a cab or between calls. The mobile card keeps only the TL;DR, the goal, open loops and talking points, so it reads in under a minute.</p></div>`;
+}
+
+function render(){
+  const sc=SCEN[state.id],r=state.result[state.id],out=$("#out");
+  if(!r){out.innerHTML=`<div class="empty"><b>${esc(sc.meeting.title)}</b>${esc(sc.meeting.when)}. Generate a brief to see what Priya would get before this meeting.</div>`;return;}
+  if(!r.brief){out.innerHTML=`<div class="err">${esc(r.err)}</div>`;return;}
+  const banner=r.err?`<div class="err">${esc(r.err)}</div>`:"";
+  out.innerHTML=banner+(state.view==="full"?fullView(sc,r.brief):state.view==="slack"?slackView(sc,r.brief):mobileView(sc,r.brief));
+  wireChips();
+}
+
+document.querySelectorAll(".seg button").forEach(b=>b.onclick=()=>{state.view=b.dataset.v;document.querySelectorAll(".seg button").forEach(x=>x.setAttribute("aria-pressed",x===b));render();});
+$("#cites").onchange=e=>document.body.classList.toggle("nocite",!e.target.checked);
+$("#gen").onclick=generate;
+
+renderMeetings();renderRaw();render();
+$("#mode").textContent="Live AI on. Gemini runs the agent on the server: it investigates with tools, then reasons and writes.";
+</script>
+</body>
+</html>
