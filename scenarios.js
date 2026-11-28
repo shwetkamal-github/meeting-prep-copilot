@@ -30,7 +30,8 @@ northwind:{
       ["E2","Nov 6","Meera Iyer on LinkedIn: started as CFO at Northwind, previously Finance Director at a 3PL. Recent post about cost discipline in a growth year."],
       ["E3","—","Arjun Rao: no LinkedIn profile found."],
       ["E4","Nov 20","G2 review of Zscaler mentions heavy deployment effort for mid-market teams."],
-      ["E5","Nov 15","Industry news: ransomware attack on a European freight forwarder."]
+      ["E5","Nov 15","Industry news: ransomware attack on a European freight forwarder."],
+      ["E6","Nov 21","Northwind's website: launched a new customer shipment-tracking portal used by 200+ shippers, now handling customer data."]
     ]
   }
 },
