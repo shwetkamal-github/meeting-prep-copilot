@@ -43,13 +43,26 @@ async function gemini(body) {
   throw lastErr;
 }
 
+function parseJSONLoose(text) {
+  let t = String(text || "").replace(/```json|```/g, "").trim();
+  try { return JSON.parse(t); } catch (e) {}
+  const i = t.indexOf("{"), j = t.lastIndexOf("}");
+  if (i >= 0 && j > i) t = t.slice(i, j + 1);
+  t = t.replace(/,\s*([}\]])/g, "$1");            // trailing commas
+  try { return JSON.parse(t); } catch (e) { return undefined; }
+}
+
 async function geminiJSON(prompt) {
-  const j = await gemini({
-    contents: [{ role: "user", parts: [{ text: prompt }] }],
-    generationConfig: { responseMimeType: "application/json", temperature: 0.3 },
-  });
-  const text = (j.candidates?.[0]?.content?.parts || []).map(p => p.text || "").join("");
-  return JSON.parse(text.replace(/```json|```/g, "").trim());
+  for (let attempt = 0; attempt < 2; attempt++) {
+    const j = await gemini({
+      contents: [{ role: "user", parts: [{ text: attempt === 0 ? prompt : prompt + "\n\nYour previous reply was not valid JSON. Return ONLY one valid JSON object: double-quoted keys and strings, no comments, no trailing commas." }] }],
+      generationConfig: { responseMimeType: "application/json", temperature: attempt === 0 ? 0.3 : 0 },
+    });
+    const text = (j.candidates?.[0]?.content?.parts || []).map(p => p.text || "").join("");
+    const out = parseJSONLoose(text);
+    if (out !== undefined) return out;
+  }
+  throw new Error("The model returned malformed JSON twice.");
 }
 
 export default async function handler(req, res) {
