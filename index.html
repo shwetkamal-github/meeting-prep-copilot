@@ -465,7 +465,7 @@ function fullView(sc,b){
   <div class="two"><section class="sec"><h3>What changed since last time</h3><ul class="plain">${li(b.changes)}</ul></section><section class="sec"><h3>Open loops</h3><ul class="plain loops">${li(b.open_loops,true)}</ul></section></div>
   <section class="sec"><h3>Talking points</h3><ol class="tp">${(b.talking_points||[]).map(t=>`<li><div><div class="say">${esc(t.say)}</div><div class="why">${esc(t.why)}${chips(t.cites)}</div></div></li>`).join("")}</ol></section>
   ${(b.questions&&b.questions.length)?`<section class="sec"><h3>Questions to ask</h3><ul class="plain">${b.questions.map(q=>`<li>${esc(q)}</li>`).join("")}</ul></section>`:""}
-  <section class="sec"><h3>Watch out for</h3><ul class="plain watch">${li(b.watchouts)}</ul></section>
+  ${(b.watchouts&&b.watchouts.length)?`<section class="sec"><h3>Watch out for</h3><ul class="plain watch">${li(b.watchouts)}</ul></section>`:""}
   <section class="sec"><h3>Suggested next step</h3><div class="next"><b>Ask for:</b> ${esc(b.next_step&&b.next_step.text)}${chips(b.next_step&&b.next_step.cites)}</div></section>
   <div class="conf">${esc(b.confidence)}</div></article>`;
 }
