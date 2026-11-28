@@ -251,6 +251,103 @@ brief:{
  confidence:"Built from 15 facts across Paperflite, Salesforce, two calls, one email and the web. Arjun's background is unverified."
 }}};
 
+Object.assign(FALLBACK, {
+helio:{
+trail:[["CRM","Read the meeting, deal and attendees"],["CRM","Read CRM notes and contacts (1)"],["Noted","Inbound lead, no opportunity or call history yet",true],["Paperflite","Checked what Dana Kapoor engaged with (2)"],["Noted","Dana read the PCI DSS 4.0 retail guide for 9 minutes",true],["Noted","Dana shared the store security checklist with Sam",true],["Paperflite","Checked what Sam Ortiz engaged with (1)"],["Noted","Sam opened the checklist for only 40 seconds",true],["Web","Searched for “Sam Ortiz” (1 found)"],["Noted","No LinkedIn or title found for Sam",true],["Web","Searched for “Helio Retail” (1 found)"],["Noted","Helio is opening 40 new stores in 2027",true],["Calls & emails","Searched for “POS” (1 found)"],["Noted","Dana is looking at options before a POS refresh",true]],
+facts:[
+ {id:"F1",text:"Inbound lead from the website; no opportunity, notes or call history yet",source:"crm",raw:["C1"]},
+ {id:"F2",text:"Dana read the PCI DSS 4.0 retail guide for 9 minutes",source:"paperflite",raw:["P1"]},
+ {id:"F3",text:"Dana came back for the store network security checklist and shared it with Sam",source:"paperflite",raw:["P2"]},
+ {id:"F4",text:"Sam opened the checklist for only 40 seconds",source:"paperflite",raw:["P3"]},
+ {id:"F5",text:"Dana is looking at options before a POS refresh next year",source:"conversation",raw:["V1"]},
+ {id:"F6",text:"Helio announced 40 new Midwest stores for 2027",source:"external",raw:["E1"]},
+ {id:"F7",text:"Dana posted about retiring a legacy POS system; 4 years at Helio",source:"external",raw:["E2"]},
+ {id:"F8",text:"No LinkedIn profile or title found for Sam Ortiz",source:"external",raw:["E3"]},
+ {id:"F9",text:"PCI DSS 4.0 future-dated requirements are now mandatory",source:"external",raw:["E4"]}
+],
+brief:{
+ tldr:["First meeting with no history, but Dana has already done homework: 9 minutes on the PCI 4.0 guide.","The risk is pitching a generic platform when her trigger is compliance during a POS refresh and 40 new stores.","Win by turning this into a discovery call about securing new stores, and find out who Sam is."],
+ tldr_cites:["F1","F2","F5","F6"],
+ goal:"Leave with Dana's timeline for the POS refresh and a second meeting that includes Sam.",
+ attendees:[
+  {name:"Dana Kapoor",title:"Head of IT",stance:"neutral",read:"PCI DSS 4.0 retail guide (9 min) and the store security checklist",cares:"PCI compliance and replacing a legacy POS",tip:"She's researching, not buying yet. Ask, don't pitch.",cites:["F2","F3","F5","F7"]},
+  {name:"Sam Ortiz",title:"Unknown",stance:"unknown",read:"Opened the checklist Dana forwarded for 40 seconds",cares:"Unknown",tip:"No LinkedIn or title found. Early on, ask what Sam owns in the POS project.",cites:["F4","F8"]}
+ ],
+ changes:[{text:"Helio announced 40 new stores for 2027, so network security needs will grow",cites:["F6"]},{text:"Dana pulled Sam in by forwarding the checklist",cites:["F3"]}],
+ open_loops:[{text:"No open commitments yet; this is the first conversation",owner:"Both",cites:["F1"]}],
+ talking_points:[
+  {say:"Open with PCI 4.0: ask which requirements worry her most.",why:"It's the content she spent the most time on.",cites:["F2","F9"]},
+  {say:"Tie security to the POS refresh and new store rollout.",why:"Her stated trigger is the refresh, and 40 stores are coming.",cites:["F5","F6","F7"]},
+  {say:"Use the checklist as the agenda, since both of them have seen it.",why:"Dana shared it with Sam, so it's common ground.",cites:["F3","F4"]}
+ ],
+ watchouts:[{text:"Don't run a full demo; there is no qualified opportunity yet.",cites:["F1"]},{text:"Sam's role is unknown, so confirm it before tailoring anything.",cites:["F8"]}],
+ next_step:{text:"Book a follow-up with Dana and Sam to map security needs for the new stores.",cites:["F3","F6"]},
+ questions:["What's driving the POS refresh timeline?","Which PCI 4.0 requirements are hardest for you today?","How will security work for the 40 new stores?","Sam, what part of the project do you own?"],
+ confidence:"Built from 9 facts: website engagement, a booking note and public news. There is no call history, and Sam's role is unverified."
+}},
+brewlab:{
+trail:[["CRM","Read the meeting, deal and attendees"],["Paperflite","Checked what Tom Becker engaged with (2)"],["Noted","Tom opened the proposal twice, mostly the pricing page",true],["Noted","Tom skipped the compliance overview",true],["Calls & emails","Searched for “price monthly” (1 found)"],["Noted","Tom asked for a monthly option",true],["Web","Searched for “Brewlab” (1 found)"],["Noted","Second roastery opening in January",true]],
+facts:[
+ {id:"F1",text:"Tom opened the proposal twice, 3 minutes, mostly on pricing",source:"paperflite",raw:["P1"]},
+ {id:"F2",text:"Tom skipped the compliance overview page",source:"paperflite",raw:["P2"]},
+ {id:"F3",text:"40 employees, 2 locations; Tom is the sole decision-maker",source:"crm",raw:["C1"]},
+ {id:"F4",text:"Tom asked if there's a monthly option; annual upfront is tough",source:"conversation",raw:["V1"]},
+ {id:"F5",text:"Brewlab opens a second roastery in January",source:"external",raw:["E1"]}
+],
+brief:{
+ tldr:["Tom is close: 70% probability and he's reading the pricing page.","The blocker is cash flow, not the product; he asked for monthly billing.","Win by offering a monthly plan and closing today."],
+ tldr_cites:["F1","F4"],
+ goal:"Agree on a monthly plan and get a verbal yes.",
+ attendees:[{name:"Tom Becker",title:"Founder & CEO",stance:"champion",read:"Proposal twice, mostly pricing; skipped compliance",cares:"Cash flow while expanding",tip:"He decides alone, so ask for the decision.",cites:["F1","F2","F3"]}],
+ changes:[{text:"Second roastery opening in January",cites:["F5"]}],
+ open_loops:[{text:"Answer his monthly billing question",owner:"You",cites:["F4"]}],
+ talking_points:[
+  {say:"Lead with a monthly option before he asks again.",why:"Annual upfront is his stated blocker.",cites:["F4"]},
+  {say:"Frame coverage for the new roastery from day one.",why:"He's expanding in January.",cites:["F5"]}
+ ],
+ watchouts:[{text:"Skip compliance detail; he didn't read it.",cites:["F2"]}],
+ next_step:{text:"Send the monthly contract today to start before the January opening.",cites:["F4","F5"]},
+ questions:[],
+ confidence:"Built from 5 facts. A short brief for a small, single-decision-maker deal."
+}},
+meridian:{
+trail:[["CRM","Read the meeting, deal and attendees"],["Paperflite","Checked all content engagement (4)"],["Noted","Ana: 23 views, shared the ROI deck with 4 colleagues",true],["Noted","AI Probability dipped 77% → 74%, driven mostly by Ana",true],["Paperflite","Checked what Victor Lim engaged with (1)"],["Noted","Victor read the Zscaler comparison 3 times, 5 min on data residency",true],["Calls & emails","Searched for “Victor residency” (1 found)"],["Noted","Victor: regulator expects EU-only processing",true],["Calls & emails","Searched for “Ana Victor” (2 found)"],["Noted","Ana says Victor will come around",true],["CRM","Read CRM notes and contacts (2)"],["Noted","Lisa's redlines: liability cap, data residency, 60-day terms",true],["Web","Searched for “Meridian CIO regulator” (2 found)"],["Noted","New CIO starts in January",true]],
+facts:[
+ {id:"F1",text:"Ana: 23 content views and shared the ROI deck with 4 colleagues",source:"paperflite",raw:["P1"]},
+ {id:"F2",text:"Victor viewed the Zscaler comparison 3 times, 5 minutes on data residency; never opened the security whitepaper",source:"paperflite",raw:["P2"]},
+ {id:"F3",text:"Lisa downloaded the MSA and uploaded redlines",source:"paperflite",raw:["P3"]},
+ {id:"F4",text:"AI Probability dipped from 77% to 74%; the score is driven mostly by Ana",source:"paperflite",raw:["P4"]},
+ {id:"F5",text:"Ana says board approval is a formality",source:"crm",raw:["C1"]},
+ {id:"F6",text:"Redlines: liability cap, data residency clause, 60-day payment terms",source:"crm",raw:["C2"]},
+ {id:"F7",text:"Victor: not convinced on data residency; the regulator expects EU-only processing",source:"conversation",raw:["V1"]},
+ {id:"F8",text:"Ana: Victor will come around, the business case is too strong",source:"conversation",raw:["V2"]},
+ {id:"F9",text:"A new CIO starts in January",source:"external",raw:["E1"]},
+ {id:"F10",text:"EU regulator guidance on cloud outsourcing for banks",source:"external",raw:["E2"]}
+],
+brief:{
+ tldr:["The score looks healthy at 74%, but it's mostly Ana's enthusiasm.","The real blocker is Victor: data residency, and he's reading the Zscaler comparison.","Win by solving EU-only processing, not by pushing commercial terms."],
+ tldr_cites:["F4","F2","F7"],
+ goal:"Agree on a data residency answer Victor can sign off on before discussing price.",
+ attendees:[
+  {name:"Ana Duarte",title:"Head of Digital Channels",stance:"champion",read:"23 views; shared the ROI deck with 4 colleagues",cares:"The business case",tip:"Don't let her optimism set the agenda.",cites:["F1","F5","F8"]},
+  {name:"Victor Lim",title:"CISO",stance:"skeptic",read:"Zscaler comparison 3 times; skipped the security whitepaper",cares:"EU-only data processing for the regulator",tip:"Bring a written residency answer.",cites:["F2","F7"]},
+  {name:"Lisa Grant",title:"Procurement Lead",stance:"neutral",read:"Downloaded the MSA and uploaded redlines",cares:"Liability cap, residency clause, payment terms",tip:"Her residency redline is Victor's issue, so solve both at once.",cites:["F3","F6"]}
+ ],
+ changes:[{text:"Probability dipped from 77% to 74%",cites:["F4"]},{text:"A new CIO starts in January",cites:["F9"]},{text:"New EU guidance on cloud outsourcing for banks",cites:["F10"]}],
+ open_loops:[{text:"Answer Victor's data residency concern",owner:"You",cites:["F7"]},{text:"Respond to Lisa's MSA redlines",owner:"You",cites:["F6"]}],
+ talking_points:[
+  {say:"Open with EU-only processing and offer it in writing.",why:"It's Victor's blocker and also in Lisa's redlines.",cites:["F7","F6"]},
+  {say:"Map your controls to the new EU guidance.",why:"It's what Victor's regulator will check.",cites:["F10","F7"]},
+  {say:"Address the Zscaler comparison directly.",why:"Victor read it three times.",cites:["F2"]},
+  {say:"Ask about timing around the new CIO.",why:"A January start could reopen the decision.",cites:["F9"]}
+ ],
+ watchouts:[{text:"Conflict: Ana calls approval a formality, but Victor isn't convinced. Trust Victor's signals.",cites:["F5","F7","F8"]},{text:"The 74% score hides a single-threaded deal; most activity is Ana's.",cites:["F4","F1"]}],
+ next_step:{text:"Book a residency deep-dive with Victor and Lisa this week.",cites:["F7","F6"]},
+ questions:["Victor, what would satisfy your regulator on residency?","Will the new CIO review this decision?"],
+ confidence:"Built from 10 facts across Paperflite, the CRM, one call and the web. The board's view is only Ana's account."
+}}
+});
+
 const DEMO_TRAIL=[["CRM","Read the meeting, deal and attendees"],["Paperflite","Checked what Meera Iyer engaged with (1)"],["Noted","CFO opened pricing 3 times, 4 min on the ROI table",true],["Web","Searched for “Meera Iyer” (1 found)"],["Noted","Meera is 3 weeks into the CFO role, posts about cost discipline",true],["Calls & emails","Searched for “Meera payback” (1 found)"],["Noted","Meera will want to see payback before signing",true],["Web","Searched for “Arjun Rao” (1 found)"],["Noted","No LinkedIn found for Arjun",true],["Calls & emails","Searched for “Arjun” (1 found)"],["Noted","Arjun: native Splunk streaming is a dealbreaker",true],["Paperflite","Checked all content engagement (7)"],["Noted","SSO docs promised Nov 18, still not sent",true],["CRM","Read CRM notes and contacts"],["Web","Searched for “Zscaler” (1 found)"],["Noted","Zscaler reviews flag heavy rollout for mid-market",true]];
 function clearTrail(){$("#trail").innerHTML="";$("#trailbox").classList.remove("hidden");}
 function trail(src,t,fact){const li=document.createElement("li");if(fact)li.className="f";const s=document.createElement("span");s.textContent=src+":";li.append(s,document.createTextNode(" "+t));const ol=$("#trail");ol.append(li);ol.scrollTop=ol.scrollHeight;}
@@ -294,7 +391,7 @@ async function generate(){
   try{
     await new Promise(r=>setTimeout(r,400));
     if(true){ state.result[state.id]=await runChain(sc); }
-    else if(FALLBACK[state.id]){ setSteps(1); clearTrail(); for(const t of DEMO_TRAIL){trail(t[0],t[1],t[2]);await new Promise(r=>setTimeout(r,260));} for(let i=2;i<4;i++){setSteps(i);await new Promise(r=>setTimeout(r,500));} state.result[state.id]={...FALLBACK[state.id],live:false}; }
+    else if(FALLBACK[state.id]){ setSteps(1); clearTrail(); for(const t of (FALLBACK[state.id].trail||DEMO_TRAIL)){trail(t[0],t[1],t[2]);await new Promise(r=>setTimeout(r,260));} for(let i=2;i<4;i++){setSteps(i);await new Promise(r=>setTimeout(r,500));} state.result[state.id]={...FALLBACK[state.id],live:false}; }
     else { throw {message:"Live AI isn't available in this view, and only the Northwind meeting has a saved brief. Open this page on claude.ai to generate the others."}; }
     setSteps(4);
   }catch(e){
