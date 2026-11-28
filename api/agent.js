@@ -2,18 +2,30 @@ import { SCEN } from "../scenarios.js";
 
 const MODEL = process.env.GEMINI_MODEL || "gemini-2.5-flash";
 const KEY = process.env.GEMINI_API_KEY;
-const ENDPOINT = `https://generativelanguage.googleapis.com/v1beta/models/${MODEL}:generateContent`;
 const RULES = "You are Paperflite's Meeting Prep Copilot. Use ONLY the data given or returned by tools. Never invent facts, numbers, names or history. If something is unknown, say it is unknown.";
 
+const FALLBACK = process.env.GEMINI_FALLBACK_MODEL;
+const urlFor = m => `https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent`;
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+
 async function gemini(body) {
-  const r = await fetch(ENDPOINT, {
-    method: "POST",
-    headers: { "Content-Type": "application/json", "x-goog-api-key": KEY },
-    body: JSON.stringify(body),
-  });
-  const j = await r.json();
-  if (!r.ok) throw new Error(j.error?.message || `Gemini returned ${r.status}`);
-  return j;
+  const models = FALLBACK ? [MODEL, FALLBACK] : [MODEL];
+  let lastErr;
+  for (const m of models) {
+    for (let attempt = 0; attempt < 3; attempt++) {
+      const r = await fetch(urlFor(m), {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "x-goog-api-key": KEY },
+        body: JSON.stringify(body),
+      });
+      const j = await r.json();
+      if (r.ok) return j;
+      lastErr = new Error(j.error?.message || `Gemini returned ${r.status}`);
+      if (![429, 500, 503].includes(r.status)) break;
+      await sleep(2000 * (attempt + 1));
+    }
+  }
+  throw lastErr;
 }
 
 async function geminiJSON(prompt) {
