@@ -395,7 +395,7 @@ const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&
 
 function renderMeetings(){
   $("#meetings").innerHTML=Object.entries(SCEN).map(([k,s])=>`<button class="mtg" data-k="${k}" aria-pressed="${k===state.id}"><b>${esc(s.label)}</b><span>${esc(s.meeting.when)}</span><br><em>${esc(s.tag)}</em></button>`).join("");
-  document.querySelectorAll(".mtg").forEach(b=>b.onclick=()=>{if(state.busy)return;state.id=b.dataset.k;$("#trailbox").classList.add("hidden");$("#meter").classList.add("hidden");renderMeetings();renderRaw();setSteps(state.result[state.id]?4:-1);render();});
+  document.querySelectorAll(".mtg").forEach(b=>b.onclick=()=>{if(state.busy)return;state.id=b.dataset.k;$("#trailbox").classList.add("hidden");$("#meter").classList.add("hidden");renderMeetings();renderRaw();setSteps(state.result[state.id]?4:-1);$("#gen").textContent=state.result[state.id]?"Regenerate brief":"Generate brief";render();});
 }
 function renderRaw(){
   const s=SCEN[state.id].sources, names={paperflite:"Paperflite (content + Deal Room)",crm:"CRM (Salesforce)",conversations:"Calls and emails",external:"Web and LinkedIn"};
