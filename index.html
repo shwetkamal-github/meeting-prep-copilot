@@ -502,7 +502,7 @@ $("#gen").onclick=generate;
 function setTheme(t){document.documentElement.dataset.theme=t;document.querySelectorAll(".seg.theme button").forEach(x=>x.setAttribute("aria-pressed",x.dataset.t===t));try{localStorage.setItem("mpc-theme",t);}catch(e){}}
 document.querySelectorAll(".seg.theme button").forEach(b=>b.onclick=()=>setTheme(b.dataset.t));
 let savedTheme=null;try{savedTheme=localStorage.getItem("mpc-theme");}catch(e){}
-setTheme(savedTheme||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"));
+setTheme(savedTheme||"dark");
 
 renderMeetings();renderRaw();render();
 $("#mode").textContent="Live AI on. Gemini runs the agent on the server: it investigates with tools, then reasons and writes.";
