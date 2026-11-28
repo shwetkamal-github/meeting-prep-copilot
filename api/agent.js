@@ -1,6 +1,6 @@
 import { SCEN } from "../scenarios.js";
 
-const MODEL = process.env.GEMINI_MODEL || "gemini-2.5-flash";
+const MODEL = process.env.GEMINI_MODEL || "gemini-3.5-flash-lite";
 const KEY = process.env.GEMINI_API_KEY;
 const RULES = "You are Paperflite's Meeting Prep Copilot. Use ONLY the data given or returned by tools. Never invent facts, numbers, names or history. If something is unknown, say it is unknown.";
 
@@ -120,6 +120,24 @@ When you have enough, reply with one word: DONE.` }] }];
     }
     if (!facts.length) throw new Error("The agent finished without recording any evidence.");
 
+    // ---------- Step 1b: verify each fact against its raw signals ----------
+    trail("Check", "Verifying each fact against its source");
+    const allRows = [...S.paperflite, ...S.crm, ...S.conversations, ...S.external];
+    const withRaw = facts.map(f => ({ id: f.id, text: f.text, raw: (f.raw || []).map(id => { const r = allRows.find(x => x[0] === id); return r ? `${r[0]}: ${r[2]}` : `${id}: (missing)`; }) }));
+    try {
+      const v = await geminiJSON(`${RULES}
+VERIFY. For each fact, compare it with its raw signals. A fact is "ok" only if every claim in it is stated in the raw signals. If it adds or distorts anything (wrong person, wrong cause, wrong number), return "fix" with a corrected text that uses only the raw signals. If no raw signal supports it at all, return "drop". Gaps (something missing or unknown) are ok if the raw signals show the absence.
+Return JSON only: {"results":[{"id":"F1","verdict":"ok|fix|drop","text":"corrected text, only if fix"}]}
+FACTS: ${JSON.stringify(withRaw)}`);
+      for (const r of (v.results || [])) {
+        const i = facts.findIndex(f => f.id === r.id);
+        if (i < 0) continue;
+        if (r.verdict === "drop") { trail("Check", `Dropped ${r.id}: not supported by its source`); facts.splice(i, 1); }
+        else if (r.verdict === "fix" && r.text) { trail("Check", `Corrected ${r.id}: ${r.text}`, true); facts[i].text = r.text; }
+      }
+    } catch (e) { trail("Check", "Verification skipped (model busy)"); }
+    if (!facts.length) throw new Error("No facts survived verification.");
+
     // ---------- Step 2: reason ----------
     send({ type: "step", step: 2 });
     const an = await geminiJSON(`${RULES}
@@ -134,6 +152,7 @@ FACTS: ${JSON.stringify(facts)}`);
     const brief = await geminiJSON(`${RULES}
 STEP 3 — WRITE THE BRIEF for the rep, ${sc.meeting.rep}. It must be readable in 2 minutes. Write plainly, like a sharp sales manager talking to the rep. No buzzwords.
 HARD RULE: every talking point, change, open loop, watch-out and attendee line must cite fact ids in "cites". If you cannot cite it, leave it out.
+tldr_cites must include the facts behind all three TL;DR sentences, not just one. Every attendee must have a non-empty "tip". In "read", list everything that attendee did in Paperflite (views, forwards, Deal Room chat messages, downloads); write "Nothing yet" only if no Paperflite fact mentions them.
 Sizing: smb → 2 talking points, 1 attendee, very short. midmarket → 3–4 talking points. enterprise → 4 talking points and make conflicts explicit in watchouts.
 If history is "none": talking points focus on what they read before the call, and add 3–4 discovery questions.
 For attendees with no findable profile, say so in "tip" and suggest a question to learn about them.
