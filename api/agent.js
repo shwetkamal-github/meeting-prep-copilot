@@ -2,6 +2,21 @@ import { SCEN } from "../scenarios.js";
 
 const MODEL = process.env.GEMINI_MODEL || "gemini-3.5-flash-lite";
 const KEY = process.env.GEMINI_API_KEY;
+const SB_URL = process.env.SUPABASE_URL;
+const SB_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY;
+async function saveBrief(row) {
+  if (!SB_URL || !SB_KEY) return null;
+  try {
+    const r = await fetch(`${SB_URL}/rest/v1/briefs`, {
+      method: "POST",
+      headers: { apikey: SB_KEY, Authorization: `Bearer ${SB_KEY}`, "Content-Type": "application/json", Prefer: "return=representation" },
+      body: JSON.stringify(row),
+    });
+    if (!r.ok) return null;
+    const j = await r.json();
+    return j[0] ? { id: j[0].id, created_at: j[0].created_at } : null;
+  } catch (e) { return null; }
+}
 const RULES = "You are Paperflite's Meeting Prep Copilot. Use ONLY the data given or returned by tools. Never invent facts, numbers, names or history. If something is unknown, say it is unknown.";
 
 const FALLBACK = process.env.GEMINI_FALLBACK_MODEL;
@@ -55,7 +70,8 @@ export default async function handler(req, res) {
     const words = q => String(q || "").toLowerCase().split(/\W+/).filter(w => w.length > 2);
     const match = (rows, q) => { const w = words(q); if (!w.length) return rows; return rows.filter(r => w.some(x => (r[1] + " " + r[2]).toLowerCase().includes(x))); };
     const fmt = rows => rows.length ? rows.map(r => ({ id: r[0], when: r[1], signal: r[2] })) : "No matching signals.";
-    const trail = (src, text, fact) => send({ type: "trail", src, text, fact: !!fact });
+    const trailLog = [];
+    const trail = (src, text, fact) => { trailLog.push([src, text, !!fact]); send({ type: "trail", src, text, fact: !!fact }); };
 
     const TOOLS = {
       get_meeting: () => { trail("CRM", "Read the meeting, deal and attendees"); return { meeting: sc.meeting, deal: sc.deal, attendees: sc.attendees }; },
@@ -166,7 +182,9 @@ FACTS: ${JSON.stringify(facts)}`);
     const ids = new Set(facts.map(f => f.id));
     const clean = o => { if (Array.isArray(o)) return o.map(clean); if (o && typeof o === "object") { for (const k in o) { if (k === "cites" || k === "tldr_cites") o[k] = (o[k] || []).filter(x => ids.has(x)); else o[k] = clean(o[k]); } } return o; };
     send({ type: "step", step: 4 });
-    send({ type: "result", facts, brief: clean(brief) });
+    const finalBrief = clean(brief);
+    const saved = await saveBrief({ scenario: body.scenario, model: MODEL, facts, brief: finalBrief, trail: trailLog });
+    send({ type: "result", facts, brief: finalBrief, id: saved?.id || null, at: saved?.created_at || null });
   } catch (e) {
     send({ type: "error", message: e.message || "Generation failed" });
   }
