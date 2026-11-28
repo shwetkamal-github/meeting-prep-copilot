@@ -37,6 +37,8 @@ button:focus-visible,select:focus-visible{outline:2px solid var(--brand);outline
 @media (max-width:900px){.app{grid-template-columns:1fr}}
 /* left rail */
 .rail{background:var(--surface);border-right:1px solid var(--line);padding:22px 20px;display:flex;flex-direction:column;gap:18px}
+.rail{position:sticky;top:0;height:100vh;overflow-y:auto;scrollbar-width:thin}
+@media (max-width:900px){.rail{position:static;height:auto;overflow:visible}}
 .logo{display:flex;align-items:center;gap:10px;font-weight:700;font-size:17px}
 .logo i{width:26px;height:26px;border-radius:7px;background:conic-gradient(from 200deg,#2BB3E8,#4C3FD1,#E8456B,#F2A93B,#2BB3E8);display:inline-block}
 .ws{font-size:13px;color:var(--ink-3);margin-top:-12px;padding-left:36px}
@@ -384,7 +386,7 @@ const DEMO_TRAIL=[["CRM","Read the meeting, deal and attendees"],["Paperflite","
 const DOTS={Paperflite:"#7C6CFF",CRM:"#22C55E","Calls & emails":"#F59E0B",Web:"#EF4444",Check:"#22B8CF",Noted:"#22C55E"};
 let meter={facts:0,fixes:0};
 function drawMeter(){document.querySelectorAll(".mrow").forEach(r=>{const n=meter[r.dataset.k]||0;r.querySelector("em").textContent=n;r.querySelector("b").style.width=Math.min(100,n/5*100)+"%";});$("#factCount").textContent=meter.facts;$("#fixCount").textContent=meter.fixes;}
-function clearTrail(){$("#trail").innerHTML="";$("#trailbox").classList.remove("hidden");$("#meter").classList.remove("hidden");meter={facts:0,fixes:0};drawMeter();}
+function clearTrail(){$("#trail").innerHTML="";$("#trailbox").classList.remove("hidden");$("#meter").classList.remove("hidden");meter={facts:0,fixes:0};drawMeter();const r=$(".rail");if(r.scrollHeight>r.clientHeight)r.scrollTo({top:$("#steps").offsetTop-16,behavior:"smooth"});}
 function trail(src,t,fact){const li=document.createElement("li");if(fact)li.className="f";li.style.setProperty("--dot",DOTS[src]||"var(--brand)");if(src in DOTS&&src!=="Noted"&&src!=="Check")meter[src]=(meter[src]||0)+1;if(fact&&src==="Noted")meter.facts++;if(src==="Check"&&/^Corrected/.test(t))meter.fixes++;drawMeter();const s=document.createElement("span");s.textContent=src+":";li.append(s,document.createTextNode(" "+t));const ol=$("#trail");ol.append(li);ol.scrollTop=ol.scrollHeight;}
 let state={id:"northwind",view:"full",result:{},busy:false};
 let sample=null;
