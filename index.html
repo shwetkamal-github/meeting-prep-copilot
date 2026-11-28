@@ -195,6 +195,11 @@ main{background-color:var(--bg);background-image:radial-gradient(900px 420px at 
 .topr{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
 .seg.theme button{padding:7px 12px}
 @media (prefers-reduced-motion:reduce){*,*::before{animation:none!important;transition:none!important}}
+.dbnote{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--ink-2);background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:8px 12px;margin-bottom:12px;max-width:880px}
+.dbnote::before{content:"";width:8px;height:8px;border-radius:50%;background:#3ECF8E;box-shadow:0 0 0 3px color-mix(in srgb,#3ECF8E 25%,transparent)}
+.fbbar{display:flex;align-items:center;gap:10px;margin-top:14px;font-size:13.5px;color:var(--ink-2);max-width:880px}
+.fbbar button{border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:5px 12px;font-size:13.5px}
+.fbbar button:hover{border-color:var(--brand)}
 </style>
 </head>
 <body class="">
@@ -386,16 +391,31 @@ const DEMO_TRAIL=[["CRM","Read the meeting, deal and attendees"],["Paperflite","
 const DOTS={Paperflite:"#7C6CFF",CRM:"#22C55E","Calls & emails":"#F59E0B",Web:"#EF4444",Check:"#22B8CF",Noted:"#22C55E"};
 let meter={facts:0,fixes:0};
 function drawMeter(){document.querySelectorAll(".mrow").forEach(r=>{const n=meter[r.dataset.k]||0;r.querySelector("em").textContent=n;r.querySelector("b").style.width=Math.min(100,n/5*100)+"%";});$("#factCount").textContent=meter.facts;$("#fixCount").textContent=meter.fixes;}
-function clearTrail(){$("#trail").innerHTML="";$("#trailbox").classList.remove("hidden");$("#meter").classList.remove("hidden");meter={facts:0,fixes:0};drawMeter();const r=$(".rail");if(r.scrollHeight>r.clientHeight)r.scrollTo({top:$("#steps").offsetTop-16,behavior:"smooth"});}
+function clearTrail(noScroll){$("#trail").innerHTML="";$("#trailbox").classList.remove("hidden");$("#meter").classList.remove("hidden");meter={facts:0,fixes:0};drawMeter();const r=$(".rail");if(!noScroll&&r.scrollHeight>r.clientHeight)r.scrollTo({top:$("#steps").offsetTop-16,behavior:"smooth"});}
 function trail(src,t,fact){const li=document.createElement("li");if(fact)li.className="f";li.style.setProperty("--dot",DOTS[src]||"var(--brand)");if(src in DOTS&&src!=="Noted"&&src!=="Check")meter[src]=(meter[src]||0)+1;if(fact&&src==="Noted")meter.facts++;if(src==="Check"&&/^Corrected/.test(t))meter.fixes++;drawMeter();const s=document.createElement("span");s.textContent=src+":";li.append(s,document.createTextNode(" "+t));const ol=$("#trail");ol.append(li);ol.scrollTop=ol.scrollHeight;}
 let state={id:"northwind",view:"full",result:{},busy:false};
 let sample=null;
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 
+function ago(t){const m=Math.round((Date.now()-new Date(t))/60000);return m<1?"just now":m<60?m+" min ago":m<1440?Math.round(m/60)+" h ago":Math.round(m/1440)+" d ago";}
+async function loadSaved(id){
+  if(state.result[id])return;
+  try{const r=await fetch("/api/briefs?scenario="+encodeURIComponent(id));if(!r.ok)return;const j=await r.json();
+    const b=j.briefs&&j.briefs[0];if(!b||state.result[id])return;
+    state.result[id]={facts:b.facts,brief:b.brief,live:true,id:b.id,at:b.created_at,fromDb:true,total:j.total,trail:b.trail};
+    if(state.id===id&&!state.busy){setSteps(4);$("#gen").textContent="Regenerate brief";if(b.trail&&b.trail.length){clearTrail(true);b.trail.forEach(t=>trail(t[0],t[1],t[2]));}render();}
+  }catch(e){}
+}
+async function sendFeedback(btn){
+  const r=state.result[state.id];if(!r||!r.id)return;
+  const bar=btn.closest(".fbbar");bar.innerHTML="Saving…";
+  try{const x=await fetch("/api/briefs",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({brief_id:r.id,rating:Number(btn.dataset.r),section:state.view})});
+    bar.textContent=x.ok?"Thanks, your feedback is saved.":"Couldn't save feedback.";r.rated=true;}catch(e){bar.textContent="Couldn't save feedback.";}
+}
 function renderMeetings(){
   $("#meetings").innerHTML=Object.entries(SCEN).map(([k,s])=>`<button class="mtg" data-k="${k}" aria-pressed="${k===state.id}"><b>${esc(s.label)}</b><span>${esc(s.meeting.when)}</span><br><em>${esc(s.tag)}</em></button>`).join("");
-  document.querySelectorAll(".mtg").forEach(b=>b.onclick=()=>{if(state.busy)return;state.id=b.dataset.k;$("#trailbox").classList.add("hidden");$("#meter").classList.add("hidden");renderMeetings();renderRaw();setSteps(state.result[state.id]?4:-1);$("#gen").textContent=state.result[state.id]?"Regenerate brief":"Generate brief";render();});
+  document.querySelectorAll(".mtg").forEach(b=>b.onclick=()=>{if(state.busy)return;state.id=b.dataset.k;$("#trailbox").classList.add("hidden");$("#meter").classList.add("hidden");renderMeetings();renderRaw();setSteps(state.result[state.id]?4:-1);$("#gen").textContent=state.result[state.id]?"Regenerate brief":"Generate brief";render();loadSaved(state.id);});
 }
 function renderRaw(){
   const s=SCEN[state.id].sources, names={paperflite:"Paperflite (content + Deal Room)",crm:"CRM (Salesforce)",conversations:"Calls and emails",external:"Web and LinkedIn"};
@@ -417,7 +437,7 @@ async function runChain(sc){
       else if(ev.type==="result")out=ev;
       else if(ev.type==="error")throw {message:ev.message};}}
   if(!out)throw {message:"The agent stopped before finishing."};
-  return {facts:out.facts,brief:out.brief,live:true};
+  return {facts:out.facts,brief:out.brief,live:true,id:out.id||null,at:out.at||null,trail:null};
 }
 
 async function generate(){
@@ -494,8 +514,10 @@ function render(){
   if(!r){out.innerHTML=`<div class="empty"><b>${esc(sc.meeting.title)}</b>${esc(sc.meeting.when)}. Generate a brief to see what Priya would get before this meeting.</div>`;return;}
   if(!r.brief){out.innerHTML=`<div class="err">${esc(r.err)}</div>`;return;}
   const banner=r.err?`<div class="err">${esc(r.err)}</div>`:"";
-  out.innerHTML=banner+(state.view==="full"?fullView(sc,r.brief):state.view==="slack"?slackView(sc,r.brief):mobileView(sc,r.brief));
-  wireChips();
+  const db=r.id?`<div class="dbnote">Saved in Supabase · generated ${esc(ago(r.at||Date.now()))}${r.total?` · ${r.total} brief${r.total>1?"s":""} stored for this meeting`:""}</div>`:"";
+  const fb=(r.id&&!r.rated)?`<div class="fbbar">Was this brief useful? <button data-r="1">👍 Yes</button><button data-r="-1">👎 No</button></div>`:"";
+  out.innerHTML=banner+db+(state.view==="full"?fullView(sc,r.brief):state.view==="slack"?slackView(sc,r.brief):mobileView(sc,r.brief))+fb;
+  wireChips();document.querySelectorAll(".fbbar button").forEach(b=>b.onclick=()=>sendFeedback(b));
 }
 
 document.querySelectorAll(".seg:not(.theme) button").forEach(b=>b.onclick=()=>{state.view=b.dataset.v;document.querySelectorAll(".seg:not(.theme) button").forEach(x=>x.setAttribute("aria-pressed",x===b));render();});
@@ -506,7 +528,7 @@ document.querySelectorAll(".seg.theme button").forEach(b=>b.onclick=()=>setTheme
 let savedTheme=null;try{savedTheme=localStorage.getItem("mpc-theme");}catch(e){}
 setTheme(savedTheme||"dark");
 
-renderMeetings();renderRaw();render();
+renderMeetings();renderRaw();render();loadSaved(state.id);
 $("#mode").textContent="Live AI on. Gemini runs the agent on the server: it investigates with tools, verifies each fact, then reasons and writes.";
 </script>
 </body>
