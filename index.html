@@ -343,7 +343,7 @@ function slackView(sc,b){
   <p><b>${esc(sc.meeting.title)}</b> starts in 30 min</p><div class="blk">${(b.tldr||[]).map(t=>`<p>${esc(t)}</p>`).join("")}</div>
   <p><b>Before you join:</b></p>${loops.map(l=>`<p>• ${esc(l.text)}</p>`).join("")}
   <p><b>Lead with:</b></p>${tps.map((t,i)=>`<p>${i+1}. ${esc(t.say)}</p>`).join("")}
-  <div class="btns"><span class="pri">Open full brief</span><span>Send SSO docs</span><span>👍</span><span>👎</span></div></div></div></div></div>
+  <div class="btns"><span class="pri">Open full brief</span><span>Snooze 10 min</span><span>👍</span><span>👎</span></div></div></div></div></div>
   <p class="note"><b>Why Slack:</b> reps live there. The push arrives 30 minutes before, carries only what they need to act, and links back to the full brief in Paperflite. The 👍/👎 buttons feed the quality metric.</p></div>`;
 }
 function mobileView(sc,b){
