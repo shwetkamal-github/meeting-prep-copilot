@@ -12,21 +12,21 @@
 :root{
   --bg:#EEF1F6; --surface:#FFFFFF; --surface-2:#F6F8FB; --ink:#17203A; --ink-2:#4A5573; --ink-3:#7D879F;
   --line:#DDE2EC; --brand:#4C3FD1; --brand-soft:#ECEAFD; --good:#1E8A5A; --good-soft:#E3F4EC;
-  --warn:#B4740B; --warn-soft:#FBF0DC; --bad:#C2413B; --bad-soft:#FBE6E4; --slack:#4A154B;
+  --warn:#B4740B; --warn-soft:#FBF0DC; --bad:#C2413B; --bad-soft:#FBE6E4; --slack:#4A154B; --grid:rgba(23,32,58,.045); --phone:#17203A;
   color-scheme: light;
   box-sizing:border-box; padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
 }
 @media (prefers-color-scheme: dark){
   :root:not([data-theme="light"]){
-    --bg:#10141F; --surface:#181E2C; --surface-2:#1F2637; --ink:#E8ECF5; --ink-2:#B3BBD0; --ink-3:#808AA3;
-    --line:#2C3448; --brand:#9A90FF; --brand-soft:#262449; --good:#4CC28B; --good-soft:#173328;
-    --warn:#E6AE4A; --warn-soft:#3A2D14; --bad:#F07C75; --bad-soft:#3D1D1C; --slack:#D9A5DB; color-scheme:dark;
+    --bg:#000000; --surface:#0B0B0C; --surface-2:#151517; --ink:#F2F3F5; --ink-2:#B4B7BF; --ink-3:#7C808A;
+    --line:#232327; --brand:#A59BFF; --brand-soft:#1C1838; --good:#4ADE80; --good-soft:#0F2A1B;
+    --warn:#FBBF24; --warn-soft:#2A2108; --bad:#F87171; --bad-soft:#2D1212; --slack:#D9A5DB; --grid:rgba(255,255,255,.035); --phone:#2A2A2E; color-scheme:dark;
   }
 }
 :root[data-theme="dark"]{
-  --bg:#10141F; --surface:#181E2C; --surface-2:#1F2637; --ink:#E8ECF5; --ink-2:#B3BBD0; --ink-3:#808AA3;
-  --line:#2C3448; --brand:#9A90FF; --brand-soft:#262449; --good:#4CC28B; --good-soft:#173328;
-  --warn:#E6AE4A; --warn-soft:#3A2D14; --bad:#F07C75; --bad-soft:#3D1D1C; --slack:#D9A5DB; color-scheme:dark;
+  --bg:#000000; --surface:#0B0B0C; --surface-2:#151517; --ink:#F2F3F5; --ink-2:#B4B7BF; --ink-3:#7C808A;
+    --line:#232327; --brand:#A59BFF; --brand-soft:#1C1838; --good:#4ADE80; --good-soft:#0F2A1B;
+    --warn:#FBBF24; --warn-soft:#2A2108; --bad:#F87171; --bad-soft:#2D1212; --slack:#D9A5DB; --grid:rgba(255,255,255,.035); --phone:#2A2A2E; color-scheme:dark;
 }
 *{box-sizing:border-box}
 html{scroll-padding-top:env(safe-area-inset-top,0px)}
@@ -151,7 +151,7 @@ body.nocite .cite{display:none}
 .slack .btns span{border:1px solid var(--line);border-radius:6px;padding:5px 12px;font-size:13.5px;font-weight:600}
 .slack .btns span.pri{background:#007A5A;color:#fff;border-color:#007A5A}
 /* phone */
-.phone{width:360px;max-width:100%;border:10px solid var(--ink);border-radius:38px;background:var(--surface);overflow:hidden;height:720px;display:flex;flex-direction:column}
+.phone{width:360px;max-width:100%;border:10px solid var(--phone);border-radius:38px;background:var(--surface);overflow:hidden;height:720px;display:flex;flex-direction:column}
 .phone .bar{padding:14px 18px 10px;background:var(--brand);color:#fff}
 .phone .bar small{opacity:.85;font-size:12px}
 .phone .bar b{display:block;font-size:17px;line-height:1.3}
@@ -169,6 +169,30 @@ body.nocite .cite{display:none}
 .trail li span{font-weight:700;color:var(--brand);margin-right:2px}
 .trail li.f{background:var(--good-soft)}
 .trail li.f span{color:var(--good)}
+
+/* ---- motion & atmosphere ---- */
+main{background-color:var(--bg);background-image:radial-gradient(900px 420px at 75% -8%,color-mix(in srgb,var(--brand) 14%,transparent),transparent 65%),linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:auto,32px 32px,32px 32px}
+@keyframes up{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+.brief>*,.views>*{animation:up .5s cubic-bezier(.2,.7,.2,1) both}
+.brief>*:nth-child(2){animation-delay:.07s}.brief>*:nth-child(3){animation-delay:.14s}.brief>*:nth-child(4){animation-delay:.21s}.brief>*:nth-child(5){animation-delay:.28s}.brief>*:nth-child(6){animation-delay:.35s}.brief>*:nth-child(7){animation-delay:.42s}.brief>*:nth-child(8){animation-delay:.49s}.brief>*:nth-child(9){animation-delay:.56s}.views>*:nth-child(2){animation-delay:.15s}
+@keyframes slidein{from{opacity:0;transform:translateX(-10px)}to{opacity:1;transform:none}}
+.trail li{animation:slidein .35s ease both}
+.trail li span::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:6px;background:var(--dot,var(--brand));vertical-align:1px;box-shadow:0 0 0 3px color-mix(in srgb,var(--dot,var(--brand)) 22%,transparent)}
+.gen.busy{background:linear-gradient(90deg,var(--brand),#22B8CF,var(--brand));background-size:200% 100%;animation:shimmer 1.4s linear infinite;opacity:1}
+@keyframes shimmer{to{background-position:-200% 0}}
+.steps li.done .dot{box-shadow:0 0 0 4px color-mix(in srgb,var(--good) 20%,transparent)}
+.cite{transition:background .15s,color .15s,transform .15s}
+.cite.lit{background:var(--brand);color:#fff;border-color:var(--brand);transform:translateY(-1px)}
+.brief{box-shadow:0 1px 0 var(--line),0 24px 60px -30px color-mix(in srgb,var(--brand) 35%,transparent)}
+.meter h2{font-size:13px;font-weight:600;color:var(--ink-3);margin:0 0 8px}
+.mrow{display:grid;grid-template-columns:104px 1fr 22px;gap:8px;align-items:center;font-size:12.5px;color:var(--ink-2);margin-bottom:6px}
+.mrow i{height:6px;border-radius:9px;background:var(--surface-2);overflow:hidden;display:block}
+.mrow b{display:block;height:100%;width:0;background:var(--dot);border-radius:9px;transition:width .45s cubic-bezier(.2,.7,.2,1)}
+.mrow em{font-style:normal;text-align:right;font-variant-numeric:tabular-nums;color:var(--ink)}
+.mfacts{font-size:12.5px;color:var(--ink-3);margin-top:8px}.mfacts strong{color:var(--ink);font-variant-numeric:tabular-nums}
+.topr{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.seg.theme button{padding:7px 12px}
+@media (prefers-reduced-motion:reduce){*,*::before{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body class="">
@@ -188,6 +212,13 @@ body.nocite .cite{display:none}
       <li data-s="2"><span class="dot"></span><div>Reason about the deal<small>Changes, conflicts, open loops</small></div></li>
       <li data-s="3"><span class="dot"></span><div>Write the brief<small>No evidence, no talking point</small></div></li>
     </ol>
+    <div id="meter" class="meter hidden"><h2>Signals checked</h2>
+      <div class="mrow" style="--dot:#7C6CFF" data-k="Paperflite"><span>Paperflite</span><i><b></b></i><em>0</em></div>
+      <div class="mrow" style="--dot:#22C55E" data-k="CRM"><span>CRM</span><i><b></b></i><em>0</em></div>
+      <div class="mrow" style="--dot:#F59E0B" data-k="Calls & emails"><span>Calls &amp; emails</span><i><b></b></i><em>0</em></div>
+      <div class="mrow" style="--dot:#EF4444" data-k="Web"><span>Web</span><i><b></b></i><em>0</em></div>
+      <div class="mfacts"><strong id="factCount">0</strong> facts recorded · <strong id="fixCount">0</strong> corrected by verification</div>
+    </div>
     <div id="trailbox" class="trailbox hidden"><h2>Agent trail</h2><ol id="trail" class="trail"></ol></div>
     <details class="raw">
       <summary>Input signals for this meeting</summary>
@@ -201,7 +232,7 @@ body.nocite .cite{display:none}
         <button data-v="slack" aria-pressed="false">Slack, 30 min before</button>
         <button data-v="mobile" aria-pressed="false">Mobile</button>
       </div>
-      <label class="toggle"><input type="checkbox" id="cites" checked> Show source chips</label>
+      <div class="topr"><div class="seg theme" role="group" aria-label="Theme"><button data-t="light" aria-pressed="false">Light</button><button data-t="dark" aria-pressed="false">Dark</button></div><label class="toggle"><input type="checkbox" id="cites" checked> Show source chips</label></div>
     </div>
     <div id="out"></div>
   </main>
@@ -350,8 +381,11 @@ brief:{
 });
 
 const DEMO_TRAIL=[["CRM","Read the meeting, deal and attendees"],["Paperflite","Checked what Meera Iyer engaged with (1)"],["Noted","CFO opened pricing 3 times, 4 min on the ROI table",true],["Web","Searched for “Meera Iyer” (1 found)"],["Noted","Meera is 3 weeks into the CFO role, posts about cost discipline",true],["Calls & emails","Searched for “Meera payback” (1 found)"],["Noted","Meera will want to see payback before signing",true],["Web","Searched for “Arjun Rao” (1 found)"],["Noted","No LinkedIn found for Arjun",true],["Calls & emails","Searched for “Arjun” (1 found)"],["Noted","Arjun: native Splunk streaming is a dealbreaker",true],["Paperflite","Checked all content engagement (7)"],["Noted","SSO docs promised Nov 18, still not sent",true],["CRM","Read CRM notes and contacts"],["Web","Searched for “Zscaler” (1 found)"],["Noted","Zscaler reviews flag heavy rollout for mid-market",true]];
-function clearTrail(){$("#trail").innerHTML="";$("#trailbox").classList.remove("hidden");}
-function trail(src,t,fact){const li=document.createElement("li");if(fact)li.className="f";const s=document.createElement("span");s.textContent=src+":";li.append(s,document.createTextNode(" "+t));const ol=$("#trail");ol.append(li);ol.scrollTop=ol.scrollHeight;}
+const DOTS={Paperflite:"#7C6CFF",CRM:"#22C55E","Calls & emails":"#F59E0B",Web:"#EF4444",Check:"#22B8CF",Noted:"#22C55E"};
+let meter={facts:0,fixes:0};
+function drawMeter(){document.querySelectorAll(".mrow").forEach(r=>{const n=meter[r.dataset.k]||0;r.querySelector("em").textContent=n;r.querySelector("b").style.width=Math.min(100,n/5*100)+"%";});$("#factCount").textContent=meter.facts;$("#fixCount").textContent=meter.fixes;}
+function clearTrail(){$("#trail").innerHTML="";$("#trailbox").classList.remove("hidden");$("#meter").classList.remove("hidden");meter={facts:0,fixes:0};drawMeter();}
+function trail(src,t,fact){const li=document.createElement("li");if(fact)li.className="f";li.style.setProperty("--dot",DOTS[src]||"var(--brand)");if(src in DOTS&&src!=="Noted"&&src!=="Check")meter[src]=(meter[src]||0)+1;if(fact&&src==="Noted")meter.facts++;if(src==="Check"&&/^Corrected/.test(t))meter.fixes++;drawMeter();const s=document.createElement("span");s.textContent=src+":";li.append(s,document.createTextNode(" "+t));const ol=$("#trail");ol.append(li);ol.scrollTop=ol.scrollHeight;}
 let state={id:"northwind",view:"full",result:{},busy:false};
 let sample=null;
 const $=s=>document.querySelector(s);
@@ -359,7 +393,7 @@ const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&
 
 function renderMeetings(){
   $("#meetings").innerHTML=Object.entries(SCEN).map(([k,s])=>`<button class="mtg" data-k="${k}" aria-pressed="${k===state.id}"><b>${esc(s.label)}</b><span>${esc(s.meeting.when)}</span><br><em>${esc(s.tag)}</em></button>`).join("");
-  document.querySelectorAll(".mtg").forEach(b=>b.onclick=()=>{if(state.busy)return;state.id=b.dataset.k;$("#trailbox").classList.add("hidden");renderMeetings();renderRaw();setSteps(state.result[state.id]?4:-1);render();});
+  document.querySelectorAll(".mtg").forEach(b=>b.onclick=()=>{if(state.busy)return;state.id=b.dataset.k;$("#trailbox").classList.add("hidden");$("#meter").classList.add("hidden");renderMeetings();renderRaw();setSteps(state.result[state.id]?4:-1);render();});
 }
 function renderRaw(){
   const s=SCEN[state.id].sources, names={paperflite:"Paperflite (content + Deal Room)",crm:"CRM (Salesforce)",conversations:"Calls and emails",external:"Web and LinkedIn"};
@@ -387,7 +421,7 @@ async function runChain(sc){
 async function generate(){
   if(state.busy)return;
   const sc=SCEN[state.id];
-  state.busy=true;$("#gen").disabled=true;$("#gen").textContent="Generating…";
+  state.busy=true;$("#gen").disabled=true;$("#gen").classList.add("busy");$("#gen").textContent="Generating…";
   setSteps(0);
   try{
     await new Promise(r=>setTimeout(r,400));
@@ -400,12 +434,12 @@ async function generate(){
     if(FALLBACK[state.id]){state.result[state.id]={...FALLBACK[state.id],live:false,err:"Live generation failed, so this is the saved brief. "+(e.message||"")};}
     else state.result[state.id]={err:(e&&e.code==="not_granted")?"AI access was declined, so the brief can't be generated here.":(e.message||"Generation failed. Try again.")};
   }
-  state.busy=false;$("#gen").disabled=false;$("#gen").textContent="Regenerate brief";
+  state.busy=false;$("#gen").disabled=false;$("#gen").classList.remove("busy");$("#gen").textContent="Regenerate brief";
   render();
 }
 
 function chips(c){return (c||[]).map(id=>`<button class="cite" data-f="${esc(id)}" aria-label="Source ${esc(id)}">${esc(id)}</button>`).join("");}
-function wireChips(){document.querySelectorAll(".cite").forEach(b=>b.onclick=()=>openFact(b.dataset.f));}
+function wireChips(){document.querySelectorAll(".cite").forEach(b=>{b.onclick=()=>openFact(b.dataset.f);const lit=on=>document.querySelectorAll(`.cite[data-f="${b.dataset.f}"]`).forEach(x=>x.classList.toggle("lit",on));b.onmouseenter=()=>lit(true);b.onmouseleave=()=>lit(false);});}
 function openFact(id){
   const r=state.result[state.id];if(!r)return;
   const f=(r.facts||[]).find(x=>x.id===id);
@@ -462,9 +496,13 @@ function render(){
   wireChips();
 }
 
-document.querySelectorAll(".seg button").forEach(b=>b.onclick=()=>{state.view=b.dataset.v;document.querySelectorAll(".seg button").forEach(x=>x.setAttribute("aria-pressed",x===b));render();});
+document.querySelectorAll(".seg:not(.theme) button").forEach(b=>b.onclick=()=>{state.view=b.dataset.v;document.querySelectorAll(".seg:not(.theme) button").forEach(x=>x.setAttribute("aria-pressed",x===b));render();});
 $("#cites").onchange=e=>document.body.classList.toggle("nocite",!e.target.checked);
 $("#gen").onclick=generate;
+function setTheme(t){document.documentElement.dataset.theme=t;document.querySelectorAll(".seg.theme button").forEach(x=>x.setAttribute("aria-pressed",x.dataset.t===t));try{localStorage.setItem("mpc-theme",t);}catch(e){}}
+document.querySelectorAll(".seg.theme button").forEach(b=>b.onclick=()=>setTheme(b.dataset.t));
+let savedTheme=null;try{savedTheme=localStorage.getItem("mpc-theme");}catch(e){}
+setTheme(savedTheme||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"));
 
 renderMeetings();renderRaw();render();
 $("#mode").textContent="Live AI on. Gemini runs the agent on the server: it investigates with tools, then reasons and writes.";
