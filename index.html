@@ -505,7 +505,7 @@ let savedTheme=null;try{savedTheme=localStorage.getItem("mpc-theme");}catch(e){}
 setTheme(savedTheme||"dark");
 
 renderMeetings();renderRaw();render();
-$("#mode").textContent="Live AI on. Gemini runs the agent on the server: it investigates with tools, then reasons and writes.";
+$("#mode").textContent="Live AI on. Gemini runs the agent on the server: it investigates with tools, verifies each fact, then reasons and writes.";
 </script>
 </body>
 </html>
