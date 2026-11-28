@@ -202,6 +202,8 @@ main{background-color:var(--bg);background-image:radial-gradient(900px 420px at 
 .fbbar{display:flex;align-items:center;gap:10px;margin-top:14px;font-size:13.5px;color:var(--ink-2);max-width:880px}
 .fbbar button{border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:5px 12px;font-size:13.5px}
 .fbbar button:hover{border-color:var(--brand)}
+.empty.checking{display:flex;flex-direction:column;align-items:center;gap:6px}
+.spin{width:28px;height:28px;border-radius:50%;border:3px solid var(--line);border-top-color:var(--brand);animation:spin .8s linear infinite;margin-bottom:8px}
 </style>
 </head>
 <body class="">
@@ -395,19 +397,25 @@ let meter={facts:0,fixes:0};
 function drawMeter(){document.querySelectorAll(".mrow").forEach(r=>{const n=meter[r.dataset.k]||0;r.querySelector("em").textContent=n;r.querySelector("b").style.width=Math.min(100,n/5*100)+"%";});$("#factCount").textContent=meter.facts;$("#fixCount").textContent=meter.fixes;}
 function clearTrail(noScroll){$("#trail").innerHTML="";$("#trailbox").classList.remove("hidden");$("#meter").classList.remove("hidden");meter={facts:0,fixes:0};drawMeter();const r=$(".rail");if(!noScroll&&r.scrollHeight>r.clientHeight)r.scrollTo({top:$("#steps").offsetTop-16,behavior:"smooth"});}
 function trail(src,t,fact){const li=document.createElement("li");if(fact)li.className="f";li.style.setProperty("--dot",DOTS[src]||"var(--brand)");if(src in DOTS&&src!=="Noted"&&src!=="Check")meter[src]=(meter[src]||0)+1;if(fact&&src==="Noted")meter.facts++;if(src==="Check"&&/^Corrected/.test(t))meter.fixes++;drawMeter();const s=document.createElement("span");s.textContent=src+":";li.append(s,document.createTextNode(" "+t));const ol=$("#trail");ol.append(li);ol.scrollTop=ol.scrollHeight;}
-let state={id:"northwind",view:"full",result:{},busy:false};
+let state={id:"northwind",view:"full",result:{},busy:false,checked:{},checking:{}};
 let sample=null;
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 
 function ago(t){const m=Math.round((Date.now()-new Date(t))/60000);return m<1?"just now":m<60?m+" min ago":m<1440?Math.round(m/60)+" h ago":Math.round(m/1440)+" d ago";}
 async function loadSaved(id){
-  if(state.result[id])return;
-  try{const r=await fetch("/api/briefs?scenario="+encodeURIComponent(id));if(!r.ok)return;const j=await r.json();
-    const b=j.briefs&&j.briefs[0];if(!b||state.result[id])return;
-    state.result[id]={facts:b.facts,brief:b.brief,live:true,id:b.id,at:b.created_at,fromDb:true,total:j.total,trail:b.trail};
-    if(state.id===id&&!state.busy){setSteps(4);$("#gen").textContent="Regenerate brief";if(b.trail&&b.trail.length){clearTrail(true);b.trail.forEach(t=>trail(t[0],t[1],t[2]));}render();}
+  if(state.result[id]||state.checked[id]||state.checking[id])return;
+  state.checking[id]=true;
+  if(state.id===id)render();
+  let found=false;
+  try{const r=await fetch("/api/briefs?scenario="+encodeURIComponent(id));
+    if(r.ok){const j=await r.json();const b=j.briefs&&j.briefs[0];
+      if(b&&!state.result[id]){found=true;
+        state.result[id]={facts:b.facts,brief:b.brief,live:true,id:b.id,at:b.created_at,fromDb:true,total:j.total,trail:b.trail};
+        if(state.id===id&&!state.busy){setSteps(4);$("#gen").textContent="Regenerate brief";if(b.trail&&b.trail.length){clearTrail(true);b.trail.forEach(t=>trail(t[0],t[1],t[2]));}}}}
   }catch(e){}
+  state.checking[id]=false;state.checked[id]=true;
+  if(state.id===id&&!state.busy)render();
 }
 async function sendFeedback(btn){
   const r=state.result[state.id];if(!r||!r.id)return;
@@ -513,6 +521,7 @@ function mobileView(sc,b){
 
 function render(){
   const sc=SCEN[state.id],r=state.result[state.id],out=$("#out");
+  if(!r&&state.checking[state.id]){out.innerHTML=`<div class="empty checking"><span class="spin" aria-hidden="true"></span><b>Checking for a saved brief…</b>Looking in Supabase for a brief already generated for ${esc(sc.meeting.title)}.</div>`;return;}
   if(!r){out.innerHTML=`<div class="empty"><b>${esc(sc.meeting.title)}</b>${esc(sc.meeting.when)}. Generate a brief to see what Priya would get before this meeting.</div>`;return;}
   if(!r.brief){out.innerHTML=`<div class="err">${esc(r.err)}</div>`;return;}
   const banner=r.err?`<div class="err">${esc(r.err)}</div>`:"";
